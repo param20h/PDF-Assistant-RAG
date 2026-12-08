@@ -161,7 +161,7 @@ def query_chunks(
         query_embeddings=[query_embedding],
         n_results=top_k,
         where=where_filter,
-        include=["documents", "metadatas", "distances", "ids"],
+        include=["documents", "metadatas", "distances"],
     )
 
     # ── Format results ───────────────────────────────

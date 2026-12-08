@@ -619,6 +619,11 @@ crawl4ai-setup
 | `celery -A app.celery_app.celery_app worker --loglevel=info` | Start Celery worker |
 | `python migrate_add_extracted_urls.py` | Run URL extraction column migration |
 | `python scripts/run_ragas_eval.py --user-id <id>` | Run RAGAS evaluation (vector vs GraphRAG) |
+| `python scripts/evaluate_golden.py --subset` | Run the PR subset of the golden RAGAS evaluation |
+| `python scripts/evaluate_golden.py --full` | Run all golden RAGAS evaluation samples |
+
+The golden evaluators require `HF_TOKEN` and access to the configured Hugging Face
+model. The GitHub PR workflow receives the token from the `HF_TOKEN` repository secret.
 
 ### Frontend (`frontend/`)
 
@@ -665,6 +670,18 @@ docker compose --profile cpu up -d --build
 ```
 
 <br/>
+
+## Golden RAG evaluation
+
+From `backend/`, run the pull-request subset with `python scripts/evaluate.py --subset`,
+or the full golden dataset with `python scripts/evaluate.py --full`. `--limit N` and
+`--ids q004,q008` further narrow the selected dataset. The runner writes JSON and
+Markdown reports under the system temporary directory by default; `--output` and
+`--markdown-output` set explicit report paths. A Hugging Face token with access to
+the configured judge model is required for a live evaluation.
+
+Run the offline evaluation tests with
+`python -B -m pytest -p no:cacheprovider tests/test_golden_dataset.py tests/test_evaluate_golden.py -q`.
 
 ## 🤝 Contributing
 
