@@ -29,7 +29,7 @@ httpx
 
 # Document Processing
 PyMuPDF
-pymupdf4llm
+pymupdf4llm<2
 google-generativeai
 google-genai
 pdfplumber
@@ -84,5 +84,4 @@ reportlab
 ddgs
 loguru
 redis>=4.6.0
-pymupdf4llm
 google-genai
