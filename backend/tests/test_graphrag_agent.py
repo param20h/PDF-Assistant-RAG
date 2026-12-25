@@ -58,7 +58,7 @@ def test_generate_answer_stream_appends_graph_context(monkeypatch):
     import json
     mock_executor.stream.return_value = iter([
         {"actions": [MagicMock(log="Thought: I should search. Action: pdf_search")]},
-        {"intermediate_steps": []}, # This triggers source yielding in my implementation if last_sources is set
+        {"steps": []}, # This triggers source yielding in my implementation if last_sources is set
         {"output": 'Final Answer: {"answer":"Streamed answer"}'}
     ])
     

@@ -54,6 +54,18 @@ def test_validate_upload_accepts_valid_pdf() -> None:
             Path(temp_path).unlink(missing_ok=True)
 
 
+def test_validate_upload_accepts_markdown_reported_as_plain_text(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(sys.modules["magic"], "from_file", lambda *_args, **_kwargs: "text/plain")
+    temp_path = None
+
+    try:
+        temp_path = _run(documents.validate_upload(_upload_file("notes.md", b"# Title\n\nSome *markdown*\n")))
+        assert Path(temp_path).suffix == ".md"
+    finally:
+        if temp_path:
+            Path(temp_path).unlink(missing_ok=True)
+
+
 def test_validate_upload_rejects_invalid_file_type() -> None:
     with pytest.raises(ValidationException) as exc:
         _run(documents.validate_upload(_upload_file("notes.exe", b"not a document")))

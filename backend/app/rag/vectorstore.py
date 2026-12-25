@@ -161,7 +161,8 @@ def query_chunks(
         query_embeddings=[query_embedding],
         n_results=top_k,
         where=where_filter,
-        include=["documents", "metadatas", "distances", "ids"],
+        # ChromaDB always returns ids and rejects "ids" as an include value.
+        include=["documents", "metadatas", "distances"],
     )
 
     # ── Format results ───────────────────────────────

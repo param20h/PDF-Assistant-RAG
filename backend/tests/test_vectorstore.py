@@ -1,4 +1,6 @@
+import importlib.util
 import sys
+from pathlib import Path
 from unittest.mock import MagicMock
 
 
@@ -67,3 +69,37 @@ def test_store_chunks_deletes_old_chunks(monkeypatch):
         # Restore the fake module
         if fake_module:
             sys.modules["app.rag.vectorstore"] = fake_module
+
+
+def test_query_chunks_only_requests_valid_include_fields(monkeypatch):
+    """ChromaDB raises ValueError for unknown include values, which breaks every document search."""
+    # conftest.py replaces app.rag.vectorstore with a fake, so load the real file directly
+    path = Path(__file__).resolve().parents[1] / "app" / "rag" / "vectorstore.py"
+    spec = importlib.util.spec_from_file_location("real_vectorstore", path)
+    real_vectorstore = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(real_vectorstore)
+
+    valid_fields = {"documents", "embeddings", "metadatas", "distances", "uris", "data"}
+
+    def strict_query(include, **_kwargs):
+        invalid = set(include) - valid_fields
+        if invalid:
+            raise ValueError(f"Invalid include values: {invalid}")
+        return {
+            "ids": [["doc_123_0"]],
+            "documents": [["Hello world"]],
+            "metadatas": [[{"filename": "test.pdf", "document_id": "doc_123", "page": 2}]],
+            "distances": [[0.25]],
+        }
+
+    mock_client = MagicMock()
+    mock_client.get_collection.return_value.query.side_effect = strict_query
+    monkeypatch.setattr(real_vectorstore, "get_chroma_client", lambda: mock_client)
+
+    chunks = real_vectorstore.query_chunks([0.1], user_id="user_123", document_id="doc_123")
+
+    assert len(chunks) == 1
+    assert chunks[0]["id"] == "doc_123_0"
+    assert chunks[0]["text"] == "Hello world"
+    assert chunks[0]["page"] == 2
+    assert chunks[0]["score"] == 0.75

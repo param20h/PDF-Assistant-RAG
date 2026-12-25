@@ -75,7 +75,8 @@ class Settings(BaseSettings):
             "application/zip",
         ],
         ".txt": ["text/plain"],
-        ".md": ["text/markdown"],
+        # libmagic has no Markdown signature and reports .md files as text/plain.
+        ".md": ["text/markdown", "text/plain"],
 
     }
 
