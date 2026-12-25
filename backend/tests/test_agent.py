@@ -73,7 +73,7 @@ def test_generate_answer_stream_success(mock_agent_executor, mock_retriever):
     ]
 
     def mock_stream(*args, **kwargs):
-        yield {"intermediate_steps": [("action", "observation")]}
+        yield {"steps": [("action", "observation")], "messages": []}
         yield {"output": '{"answer": "Hello world"}'}
 
     executor.stream.side_effect = mock_stream
@@ -115,7 +115,7 @@ def test_generate_answer_stream_empty_retrieval(mock_agent_executor, mock_retrie
     pdf_tool.last_sources = []
 
     def mock_stream(*args, **kwargs):
-        yield {"intermediate_steps": []}
+        yield {"steps": [], "messages": []}
         yield {"output": '{"answer": "I don\'t know."}'}
 
     executor.stream.side_effect = mock_stream

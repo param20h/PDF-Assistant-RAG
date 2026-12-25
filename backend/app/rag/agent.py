@@ -245,7 +245,8 @@ def generate_answer_stream(
             if "actions" in step:
                 continue
 
-            elif "intermediate_steps" in step:
+            # AgentExecutor.stream() yields tool results under the "steps" key.
+            elif "steps" in step:
                 if not sources_sent and getattr(pdf_tool, "last_sources", []):
                     sources = [
                         {

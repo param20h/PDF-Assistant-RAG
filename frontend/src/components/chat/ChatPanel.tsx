@@ -236,6 +236,8 @@ export default function ChatPanel({ activeDoc, onCitationClick }: Props) {
 
     const assistantId = `assistant-${Date.now()}`;
     let assistantCreated = false;
+    // Sources arrive before the first token, so hold them until the message exists
+    let pendingSources: SourceChunk[] = [];
 
     setStreaming(true);
     setIsTyping(true);
@@ -302,7 +304,7 @@ export default function ChatPanel({ activeDoc, onCitationClick }: Props) {
                   id: assistantId,
                   role: "assistant",
                   content: event.data as string,
-                  sources: [],
+                  sources: pendingSources,
                   isStreaming: true,
                 };
 
@@ -317,6 +319,7 @@ export default function ChatPanel({ activeDoc, onCitationClick }: Props) {
                 );
               }
             } else if (event.type === "sources") {
+              pendingSources = event.data as SourceChunk[];
               setMessages((prev) =>
                 prev.map((m) =>
                   m.id === assistantId
@@ -416,7 +419,7 @@ export default function ChatPanel({ activeDoc, onCitationClick }: Props) {
                 id: assistantId,
                 role: "assistant",
                 content: event.data as string,
-                sources: [],
+                sources: pendingSources,
                 isStreaming: true,
               };
 
@@ -431,6 +434,7 @@ export default function ChatPanel({ activeDoc, onCitationClick }: Props) {
               );
             }
           } else if (event.type === "sources") {
+            pendingSources = event.data as SourceChunk[];
             setMessages((prev) =>
               prev.map((m) =>
                 m.id === assistantId
